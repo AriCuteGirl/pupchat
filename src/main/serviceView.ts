@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { partitionFor, type ServiceDef } from '../shared/services'
 import { isExternalSafe, isServiceUrl } from './navigation'
 import { chromeUserAgent } from './userAgent'
+import { attachContextMenu } from './contextMenu'
 
 const UA = chromeUserAgent(process.versions.chrome, process.platform)
 
@@ -108,6 +109,9 @@ export function createServiceView(service: ServiceDef, policy: ViewPolicy): WebC
   }
   wc.on('will-navigate', guard)
   wc.on('will-redirect', guard)
+
+  // Right-click: copy image, copy link, cut/copy/paste.
+  attachContextMenu(wc)
 
   // Crash recovery: reload the view if its renderer dies.
   wc.on('render-process-gone', (_e, details) => {

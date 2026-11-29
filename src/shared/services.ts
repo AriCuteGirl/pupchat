@@ -16,6 +16,11 @@ export interface ServiceDef {
   ignoreDot?: boolean
   /** Addresses of a single chat/DM, which can be pinned (no pins when missing). */
   chatUrl?: RegExp
+  /**
+   * Zoom used while the login page is open. Discord only shows its "log in with QR code"
+   * panel (scan with the phone app) when the page is wide; zooming out makes it wide enough.
+   */
+  loginZoom?: number
 }
 
 /** Default order. Which ones are enabled, and their order, becomes a setting in step 5. */
@@ -43,6 +48,7 @@ export const SERVICES: readonly ServiceDef[] = [
     hosts: ['discord.com', '.discord.com', 'discordapp.com', '.discordapp.com'],
     icon: 'siDiscord',
     loginPaths: ['/login', '/register'],
+    loginZoom: 0.7,
     ignoreDot: true,
     // DMs (@me) and server channels.
     chatUrl: /^https:\/\/discord\.com\/channels\/(@me|\d+)\/\d+$/

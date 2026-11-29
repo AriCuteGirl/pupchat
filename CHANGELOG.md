@@ -1,9 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 — 2026-11-29
 
+- Discord: log in with the QR code from your phone. Discord only shows its QR panel on wide
+  pages, so PupChat zooms its login page out while you log in (your zoom comes back after)
+- Right-click menu in every chat: copy image, save image, copy image or link address,
+  open link in your browser, cut/copy/paste and spelling suggestions
+- Launch at login now also works on sessions that don't run XDG autostart (Hyprland started
+  from a display manager or uwsm): PupChat adds a systemd user service for graphical-session.target
 - Launcher entries (AppImage, Flatpak, Nix) start PupChat normally instead of hidden;
   only launch at login starts it hidden
+- Event log (`~/.config/PupChat/events.log`): start/quit, page crashes and platforms falling
+  back to their login page, to find out why a login was lost (no content)
 
 ## 0.1.0 — 2026-11-27
 

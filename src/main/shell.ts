@@ -8,6 +8,7 @@ import { isGenericName } from '../shared/pins'
 import { colorsFor, LIMITS, rgbTriple, textOn, validate, type Settings } from '../shared/settings'
 import { unreadFor, unreadGrowth, type Unread } from './badge'
 import { closePageGracefully } from './closePage'
+import { logEvent } from './eventLog'
 import { importFromEquicord, loadThemeCss, themeInfo } from './discordTheme'
 import { colorsCss, EMBEDDED_FONT_OK, glassCss, interFontFace, skinCss } from './skins'
 import { readFileSync } from 'node:fs'
@@ -584,9 +585,19 @@ export class Shell {
     }
     const needsLogin = (slot.def.loginPaths ?? []).some((p) => path.startsWith(p))
     if (needsLogin !== slot.needsLogin) {
+      logEvent(`${slot.def.id}: ${needsLogin ? 'on its LOGIN page' : 'logged in'} (${path})`)
       slot.needsLogin = needsLogin
       this.emit()
     }
+    this.applyZoom(slot)
+  }
+
+  /** Your zoom for the platform, or its login zoom while its login page is open (QR code). */
+  private applyZoom(slot: Slot): void {
+    const wc = slot.view?.webContents
+    if (!wc || wc.isDestroyed()) return
+    const z = slot.needsLogin && slot.def.loginZoom ? slot.def.loginZoom : this.zoomOf(slot.def.id)
+    if (Math.abs(wc.getZoomFactor() - z) > 0.001) wc.setZoomFactor(z)
   }
 
   private load(slot: Slot): void {
@@ -612,7 +623,7 @@ export class Shell {
       void this.applySkin(slot)
     })
     wc.on('did-finish-load', () => {
-      wc.setZoomFactor(this.zoomOf(id))
+      this.applyZoom(slot)
       this.setStatus(slot, 'ready')
     })
     wc.on('did-fail-load', (_e, code, _desc, _url, isMainFrame) => {
@@ -621,7 +632,10 @@ export class Shell {
       this.setStatus(slot, OFFLINE_CODES.has(code) ? 'offline' : 'error')
     })
     // A crashed page is reloaded by the view; show the loading pup meanwhile, not a blank area.
-    wc.on('render-process-gone', () => this.setStatus(slot, 'loading'))
+    wc.on('render-process-gone', (_e, d) => {
+      logEvent(`${slot.def.id}: page crashed (${d.reason}, exit ${d.exitCode})`)
+      this.setStatus(slot, 'loading')
+    })
     const onUrl = (url: string): void => {
       slot.url = url
       this.checkLogin(slot, url)
@@ -683,6 +697,7 @@ export class Shell {
     const t = Date.now()
     await Promise.all(pages.map((v) => closePageGracefully(v.webContents)))
     console.log(`[pupchat] closed ${pages.length} platform page(s) in ${Date.now() - t} ms`)
+    logEvent(`quit properly: closed ${pages.length} page(s) in ${Date.now() - t} ms`)
   }
 
   layout(): void {

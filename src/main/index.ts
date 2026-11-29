@@ -12,6 +12,7 @@ import { createPaw, PAW_TITLE } from './paw'
 import { OverlayPaw, overlayPawAvailable } from './overlayPaw'
 import { resourcePath } from './tray'
 import { setLaunchAtLogin } from './autostart'
+import { logEvent } from './eventLog'
 import { BANNER_SIZE, BANNER_TITLE, Banners, safeIcon } from './banners'
 import { loadSettings, makeSaver } from './settings'
 import { Shell, SERVICE_IDS } from './shell'
@@ -37,6 +38,7 @@ function unpacked(p: string): string {
 }
 
 async function start(): Promise<void> {
+  logEvent(`start ${app.getVersion()} (${process.env['APPIMAGE'] ? 'AppImage' : process.env['FLATPAK_ID'] ? 'Flatpak' : app.isPackaged ? 'installed' : 'dev'})`)
   const settingsFile = join(app.getPath('userData'), 'settings.json')
   const settings = loadSettings(settingsFile, SERVICE_IDS)
   const save = makeSaver(settingsFile, SERVICE_IDS)
@@ -329,6 +331,16 @@ async function start(): Promise<void> {
   })
   p.onChange(() => tray.refresh(unreadNow()))
 
+  // Launch at login: make sure what starts PupChat points at this copy (also after an update,
+  // and creates the systemd service for sessions that don't run ~/.config/autostart).
+  if (shell.current.launchAtLogin && app.isPackaged) {
+    try {
+      setLaunchAtLogin(true)
+    } catch (e) {
+      console.warn('[pupchat] launch at login:', e)
+    }
+  }
+
   // Global show/hide shortcut (Windows, X11). Hyprland binds its own key.
   const applyHotkey = (): void => {
     const ok = setGlobalHotkey(shell.current.windowsHotkey, () => void p.toggle())
@@ -423,7 +435,12 @@ async function start(): Promise<void> {
     void shell.closeAll().finally(() => app.quit())
   })
   // kill, logout and reboot send these: take the same careful path.
-  for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) process.on(sig, () => app.quit())
+  for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const)
+    process.on(sig, () => {
+      logEvent(`got ${sig}, quitting properly`)
+      app.quit()
+    })
+  app.on('child-process-gone', (_e, d) => logEvent(`helper process gone: ${d.type} ${d.reason}`))
 }
 
 app.on('window-all-closed', () => app.quit())
