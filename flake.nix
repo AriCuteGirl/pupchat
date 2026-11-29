@@ -13,7 +13,7 @@
         inherit version;
         src = pkgs.fetchurl {
           url = "https://github.com/AriCuteGirl/pupchat/releases/download/v${version}/PupChat-${version}-x86_64.AppImage";
-          hash = "@APPIMAGE_HASH@";
+          hash = "sha256-ovQ/gAaVDheoLTxg9Hz/Mtmps/WwsPbJHo/B1RcOwvY=";
         };
         extraInstallCommands =
           let contents = pkgs.appimageTools.extractType2 { inherit pname version src; };
