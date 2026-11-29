@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-11-29
 
 - Instagram: a reel sent in a DM opens in Instagram's full-size Reels viewer instead of a
   small pop-up

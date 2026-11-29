@@ -1,7 +1,7 @@
 {
   "name": "pupchat",
   "productName": "PupChat",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A frosted-glass, iMessage-style chat overlay for gaming",
   "license": "MIT",
   "private": true,

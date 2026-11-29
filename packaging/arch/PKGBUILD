@@ -1,6 +1,6 @@
 # Maintainer: AriCuteGirl
 pkgname=pupchat
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='Liquid-glass, iMessage-style chat overlay for gaming (WhatsApp, Instagram, Discord, Messenger, Telegram)'
 arch=('x86_64')

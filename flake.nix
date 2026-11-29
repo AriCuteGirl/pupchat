@@ -7,13 +7,13 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      version = "0.1.1";
+      version = "0.1.2";
       pupchat = pkgs.appimageTools.wrapType2 rec {
         pname = "pupchat";
         inherit version;
         src = pkgs.fetchurl {
           url = "https://github.com/AriCuteGirl/pupchat/releases/download/v${version}/PupChat-${version}-x86_64.AppImage";
-          hash = "sha256-ovQ/gAaVDheoLTxg9Hz/Mtmps/WwsPbJHo/B1RcOwvY=";
+          hash = "sha256-27eL7BgAGn1xnP1K3MmO95jkoh5daCsahl19fFN0vuM=";
         };
         extraInstallCommands =
           let contents = pkgs.appimageTools.extractType2 { inherit pname version src; };
