@@ -1,7 +1,7 @@
 import { ipcMain, Menu, type BrowserWindow, type WebContentsView } from 'electron'
 import { CH, type ServiceStatus, type ShellState } from '../shared/ipc'
 import { LAYOUT, viewBounds } from '../shared/layout'
-import { isChatUrl, SERVICES, type ServiceDef } from '../shared/services'
+import { fullViewUrl, isChatUrl, SERVICES, type ServiceDef } from '../shared/services'
 import { CATEGORY_COLORS, type Pins } from '../shared/pins'
 import { addCategory, addPin, goToChat, grabChatHeader, loadPins, moveWithin, nameFromTitle, savePins } from './pins'
 import { isGenericName } from '../shared/pins'
@@ -637,6 +637,16 @@ export class Shell {
       this.setStatus(slot, 'loading')
     })
     const onUrl = (url: string): void => {
+      const full = fullViewUrl(slot.def, url)
+      if (full) {
+        logEvent(`${slot.def.id}: opening ${new URL(url).pathname} full size`)
+        void wc.loadURL(full)
+        return
+      }
+      // Posts that didn't match (only the path), to see what a pop-up's address looks like.
+      if (slot.def.openFull && /^\/(p|reel|tv)\//.test(new URL(url).pathname)) {
+        logEvent(`${slot.def.id}: post opened in place (${new URL(url).pathname})`)
+      }
       slot.url = url
       this.checkLogin(slot, url)
       if (slot.def.id === this.active) this.emit() // the pin button follows the open chat

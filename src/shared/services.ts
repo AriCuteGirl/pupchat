@@ -21,6 +21,17 @@ export interface ServiceDef {
    * panel (scan with the phone app) when the page is wide; zooming out makes it wide enough.
    */
   loginZoom?: number
+  /**
+   * Pages that open as a small pop-up in the narrow panel but have a full-size viewer:
+   * a URL matching `match` is reopened at `to` (`$1` = first group).
+   */
+  openFull?: { match: RegExp; to: string }
+}
+
+/** Where `url` should open in full instead, or null. */
+export function fullViewUrl(def: ServiceDef, url: string): string | null {
+  const m = def.openFull?.match.exec(url)
+  return m ? def.openFull!.to.replace('$1', m[1] ?? '') : null
 }
 
 /** Default order. Which ones are enabled, and their order, becomes a setting in step 5. */
@@ -39,7 +50,12 @@ export const SERVICES: readonly ServiceDef[] = [
     hosts: ['.instagram.com'],
     icon: 'siInstagram',
     loginPaths: ['/accounts/login', '/accounts/emailsignup'],
-    chatUrl: /^https:\/\/www\.instagram\.com\/direct\/t\/\d+\/?$/
+    chatUrl: /^https:\/\/www\.instagram\.com\/direct\/t\/\d+\/?$/,
+    // A reel from a DM opens as a small pop-up; Instagram's Reels viewer shows it full size.
+    openFull: {
+      match: /^https:\/\/www\.instagram\.com\/(?:p|reel)\/([\w-]+)\/?(?:[?#].*)?$/,
+      to: 'https://www.instagram.com/reels/$1/'
+    }
   },
   {
     id: 'discord',

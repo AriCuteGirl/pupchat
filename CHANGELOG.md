@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Instagram: a reel sent in a DM opens in Instagram's full-size Reels viewer instead of a
+  small pop-up
+
 ## 0.1.1 — 2026-11-29
 
 - Discord: log in with the QR code from your phone. Discord only shows its QR panel on wide

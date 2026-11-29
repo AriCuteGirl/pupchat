@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isExternalSafe, isServiceUrl, isMediaUrl } from '../src/main/navigation'
-import { SERVICES } from '../src/shared/services'
+import { fullViewUrl, SERVICES } from '../src/shared/services'
 
 const wa = SERVICES.find((s) => s.id === 'whatsapp')!
 
@@ -41,5 +41,19 @@ describe('isMediaUrl', () => {
     expect(isMediaUrl('https://example.com/article')).toBe(false)
     expect(isMediaUrl('https://youtube.com/watch?v=x')).toBe(false)
     expect(isMediaUrl('not a url')).toBe(false)
+  })
+})
+
+describe('fullViewUrl', () => {
+  const ig = SERVICES.find((s) => s.id === 'instagram')!
+  it('opens a DM reel in the Reels viewer', () => {
+    expect(fullViewUrl(ig, 'https://www.instagram.com/reel/DAbc-12_x/')).toBe('https://www.instagram.com/reels/DAbc-12_x/')
+    expect(fullViewUrl(ig, 'https://www.instagram.com/reel/DAbc/?igsh=x')).toBe('https://www.instagram.com/reels/DAbc/')
+    expect(fullViewUrl(ig, 'https://www.instagram.com/p/DgDU5Y4BYMw/')).toBe('https://www.instagram.com/reels/DgDU5Y4BYMw/')
+  })
+  it('leaves the Reels viewer, chats and other platforms alone', () => {
+    expect(fullViewUrl(ig, 'https://www.instagram.com/reels/DAbc/')).toBeNull()
+    expect(fullViewUrl(ig, 'https://www.instagram.com/direct/t/123/')).toBeNull()
+    expect(fullViewUrl(SERVICES.find((s) => s.id === 'discord')!, 'https://www.instagram.com/reel/x/')).toBeNull()
   })
 })
