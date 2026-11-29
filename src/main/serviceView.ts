@@ -1,7 +1,7 @@
 import { WebContentsView, session, shell } from 'electron'
 import { join } from 'node:path'
 import { partitionFor, type ServiceDef } from '../shared/services'
-import { isExternalSafe, isServiceUrl } from './navigation'
+import { isExternalSafe, isMediaUrl, isServiceUrl } from './navigation'
 import { chromeUserAgent } from './userAgent'
 import { attachContextMenu } from './contextMenu'
 
@@ -56,7 +56,9 @@ export function createServiceView(service: ServiceDef, policy: ViewPolicy): WebC
   const wc = view.webContents
   wc.setUserAgent(UA)
 
+  // Photos and videos from the platform's servers stay in PupChat instead of opening your browser.
   const openOutside = (url: string): void => {
+    if (isMediaUrl(url)) return
     if (isExternalSafe(url)) void shell.openExternal(url)
   }
 

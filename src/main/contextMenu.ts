@@ -1,5 +1,5 @@
 import { Menu, clipboard, shell, type MenuItemConstructorOptions, type WebContents } from 'electron'
-import { isExternalSafe } from './navigation'
+import { isExternalSafe, isMediaUrl } from './navigation'
 
 /** A real web address worth copying (not blob:/data:, which only work inside the page). */
 function copyableUrl(url: string): boolean {
@@ -44,7 +44,7 @@ export function attachContextMenu(wc: WebContents): void {
 
     if (p.linkURL && copyableUrl(p.linkURL)) {
       items.push({ label: 'Copy link', click: () => clipboard.writeText(p.linkURL) })
-      if (isExternalSafe(p.linkURL)) {
+      if (isExternalSafe(p.linkURL) && !isMediaUrl(p.linkURL)) {
         items.push({ label: 'Open link in browser', click: () => void shell.openExternal(p.linkURL) })
       }
       sep()

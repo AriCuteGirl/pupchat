@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isExternalSafe, isServiceUrl } from '../src/main/navigation'
+import { isExternalSafe, isServiceUrl, isMediaUrl } from '../src/main/navigation'
 import { SERVICES } from '../src/shared/services'
 
 const wa = SERVICES.find((s) => s.id === 'whatsapp')!
@@ -26,5 +26,20 @@ describe('isExternalSafe', () => {
     expect(isExternalSafe('file:///etc/passwd')).toBe(false)
     expect(isExternalSafe('javascript:alert(1)')).toBe(false)
     expect(isExternalSafe('smb://host/share')).toBe(false)
+  })
+})
+
+describe('isMediaUrl', () => {
+  it('keeps platform photo and video files in the app', () => {
+    expect(isMediaUrl('https://scontent-prg1-1.cdninstagram.com/v/t51.2885-15/123_n.jpg?stp=x')).toBe(true)
+    expect(isMediaUrl('https://scontent.xx.fbcdn.net/v/t1.15752-9/abc.png')).toBe(true)
+    expect(isMediaUrl('https://cdn.discordapp.com/attachments/1/2/cat.gif')).toBe(true)
+    expect(isMediaUrl('blob:https://www.instagram.com/5f0c')).toBe(true)
+    expect(isMediaUrl('https://example.com/pic.webp')).toBe(true)
+  })
+  it('still lets ordinary links open in the browser', () => {
+    expect(isMediaUrl('https://example.com/article')).toBe(false)
+    expect(isMediaUrl('https://youtube.com/watch?v=x')).toBe(false)
+    expect(isMediaUrl('not a url')).toBe(false)
   })
 })

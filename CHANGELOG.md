@@ -6,6 +6,8 @@
   pages, so PupChat zooms its login page out while you log in (your zoom comes back after)
 - Right-click menu in every chat: copy image, save image, copy image or link address,
   open link in your browser, cut/copy/paste and spelling suggestions
+- Clicking a photo (Instagram and others) no longer opens it in your browser; platform photos
+  and videos stay in PupChat
 - Launch at login now also works on sessions that don't run XDG autostart (Hyprland started
   from a display manager or uwsm): PupChat adds a systemd user service for graphical-session.target
 - Launcher entries (AppImage, Flatpak, Nix) start PupChat normally instead of hidden;
