@@ -73,7 +73,7 @@ Turn on **Settings → Startup → Launch at login** to start PupChat (hidden) e
 Download `PupChat-<version>-x86_64.flatpak` from [Releases](https://github.com/AriCuteGirl/pupchat/releases), then:
 
 ```bash
-flatpak install --user PupChat-0.1.3-x86_64.flatpak
+flatpak install --user PupChat-0.1.4-x86_64.flatpak
 flatpak run world.puppygirl.PupChat
 ```
 

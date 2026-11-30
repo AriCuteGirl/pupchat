@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 — 2026-11-30
 
 - Instagram: PupChat's platform list collapses by itself while Instagram is open, so
   Instagram has room to show names in its chat list (it shows avatars only below ~900 px).
