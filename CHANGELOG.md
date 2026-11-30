@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Fewer logouts: when systemd stops PupChat (logout, shutdown, restart) it now signals only
+  PupChat, which closes each page properly. Before, every page was killed at once, which
+  logged you out of Discord and sometimes Messenger. Cookies are also written to disk on close
+- Messenger with the iMessage look: chat themes no longer fill the whole chat with their
+  gradient
+
 ## 0.1.2 — 2026-11-29
 
 - Instagram: a reel sent in a DM opens in Instagram's full-size Reels viewer instead of a

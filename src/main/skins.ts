@@ -133,6 +133,9 @@ ${FONT_EVERYWHERE}`,
 }
 ${BASE_GLASS}
 [role="main"], [role="navigation"], [role="banner"] { background-color: transparent !important; }
+/* Chat themes paint their gradient on the whole chat (normally hidden under the page);
+   on glass it would fill the chat, and your bubble colors replace it anyway. */
+[style*="--chat-outgoing-message-background-gradient"] { background-image: none !important; }
 ${FONT_EVERYWHERE}`,
 
   // Instagram's --ig-* colors are "r, g, b" triples used as rgb(var(--ig-...)).

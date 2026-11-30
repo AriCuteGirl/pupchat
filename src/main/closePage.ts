@@ -3,7 +3,7 @@ import type { WebContents } from 'electron'
 /**
  * Close a platform page the way a browser tab closes: its beforeunload/unload handlers run
  * first. Some sites (Discord) write the login back to storage only then, so skipping this
- * logs you out. Then flush the session's storage to disk.
+ * logs you out. Then flush the session's storage and cookies to disk.
  * Resolves when the page is gone, or after `timeoutMs` (then it's destroyed).
  */
 export function closePageGracefully(wc: WebContents, timeoutMs = 3000): Promise<void> {
@@ -16,7 +16,8 @@ export function closePageGracefully(wc: WebContents, timeoutMs = 3000): Promise<
       finished = true
       clearTimeout(timer)
       ses.flushStorageData()
-      resolve()
+      // Cookies hold the login on Meta's sites: write them now, not on Chromium's own timer.
+      void ses.cookies.flushStore().catch(() => {}).finally(resolve)
     }
     const timer = setTimeout(() => {
       // The page didn't close by itself (e.g. its beforeunload asked to stay): close it anyway.

@@ -94,6 +94,10 @@ function setSystemdService(on: boolean): void {
     `ExecStart=${launchCommand()}`,
     'Restart=on-failure',
     'RestartSec=3',
+    // Stop only PupChat itself and let it close its pages properly (closing them all at once
+    // logs you out of Discord); anything still running after 20 s is killed.
+    'KillMode=mixed',
+    'TimeoutStopSec=20',
     '',
     '[Install]',
     'WantedBy=graphical-session.target',
