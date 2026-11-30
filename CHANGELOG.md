@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 — 2026-11-30
 
 - Fewer logouts: when systemd stops PupChat (logout, shutdown, restart) it now signals only
   PupChat, which closes each page properly. Before, every page was killed at once, which
