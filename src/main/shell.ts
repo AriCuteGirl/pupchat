@@ -10,7 +10,7 @@ import { unreadFor, unreadGrowth, type Unread } from './badge'
 import { closePageGracefully } from './closePage'
 import { logEvent } from './eventLog'
 import { importFromEquicord, loadThemeCss, themeInfo } from './discordTheme'
-import { colorsCss, EMBEDDED_FONT_OK, glassCss, interFontFace, skinCss } from './skins'
+import { colorsCss, EMBEDDED_FONT_OK, glassCss, interFontFace, skinCss, tidyCss } from './skins'
 import { readFileSync } from 'node:fs'
 import { resourcePath } from './tray'
 import { createServiceView } from './serviceView'
@@ -620,6 +620,8 @@ export class Shell {
       slot.glassKey = null
       slot.colorsKey = null
       slot.themeKey = null
+      const tidy = tidyCss(slot.def.id)
+      if (tidy) void wc.insertCSS(tidy, { cssOrigin: 'author' }).catch(() => {})
       void this.applySkin(slot)
     })
     wc.on('did-finish-load', () => {

@@ -120,6 +120,31 @@ ${FONT_EVERYWHERE}`,
 
   messenger: `
 * {
+  /* Messenger's own dark-mode text and icon colors (from its __fb-dark-mode theme), so
+     an account in light mode doesn't draw dark text on the dark glass. */
+  --primary-text: #E4E6EB !important;
+  --secondary-text: #B0B3B8 !important;
+  --placeholder-text: #8A8D91 !important;
+  --disabled-text: rgba(255, 255, 255, .3) !important;
+  --primary-icon: #E4E6EB !important;
+  --secondary-icon: #B0B3B8 !important;
+  --placeholder-icon: #8A8D91 !important;
+  --disabled-icon: rgba(255, 255, 255, .3) !important;
+  --filter-primary-icon: invert(89%) sepia(6%) hue-rotate(185deg) !important;
+  --filter-secondary-icon: invert(62%) sepia(98%) saturate(12%) hue-rotate(175deg) brightness(90%) contrast(96%) !important;
+  --filter-placeholder-icon: invert(59%) sepia(11%) saturate(200%) saturate(135%) hue-rotate(176deg) brightness(96%) contrast(94%) !important;
+  --filter-disabled-icon: invert(100%) opacity(30%) !important;
+  --icon-primary-color: #FFFFFF !important;
+  --icon-secondary-color: rgba(255, 255, 255, .45) !important;
+  --blue-link: #4599FF !important;
+  --divider: rgba(255, 255, 255, .12) !important;
+  --hover-overlay: rgba(255, 255, 255, .1) !important;
+  --media-inner-border: rgba(255, 255, 255, .05) !important;
+  --secondary-button-background: rgba(255, 255, 255, .18) !important;
+  --secondary-button-text: #FFFFFF !important;
+  --primary-deemphasized-button-text: #429AFF !important;
+  --comment-background: rgba(58, 58, 60, 0.7) !important;
+  --messenger-reply-background: rgba(58, 58, 60, 0.7) !important;
   --chat-outgoing-message-bubble-background-color: ${C.blue} !important;
   --chat-incoming-message-bubble-background-color: ${C.gray} !important;
   --chat-bubble-border-radius: ${C.radius} !important;
@@ -198,6 +223,22 @@ export function skinCss(serviceId: string, fontFace = ''): string | null {
   const css = SKINS[serviceId]
   if (!css) return null
   return fontFace ? `${fontFace}\n${css}` : css
+}
+
+/**
+ * Always applied, look or not: hides parts of a site that aren't about chatting.
+ * Messenger: the whole side rail (Chats / Marketplace / Requests / Archive and the profile
+ * button), so it opens straight on your chats, plus the Facebook button. The rail is the
+ * navigation block holding the Marketplace link; the chat list is a separate one.
+ */
+const TIDY: Record<string, string> = {
+  messenger: `
+[role="navigation"]:has(a[href^="/marketplace"]),
+[role="navigation"] a[href="https://www.facebook.com/"] { display: none !important; }`
+}
+
+export function tidyCss(serviceId: string): string | null {
+  return TIDY[serviceId] ?? null
 }
 
 /** Bubble colors from Settings, as variables the skins read (one tiny stylesheet). */

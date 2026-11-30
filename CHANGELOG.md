@@ -7,6 +7,9 @@
   logged you out of Discord and sometimes Messenger. Cookies are also written to disk on close
 - Messenger with the iMessage look: chat themes no longer fill the whole chat with their
   gradient
+- Messenger with the iMessage look: light text even when your account is in light mode
+- Messenger opens straight on your chats: the side rail (Marketplace, Requests, Archive)
+  and the Facebook button are hidden
 
 ## 0.1.2 — 2026-11-29
 
