@@ -65,6 +65,8 @@ export class Shell {
   private slots = new Map<string, Slot>()
   private active: string
   private settingsOpen = false
+  /** A platform with autoCollapse where you expanded the list anyway (until you switch away). */
+  private expandedOn: string | null = null
   private hotkeyProblem = false
   private pins: Pins = loadPins()
   /** Bumped on every theme import, so pages re-apply the new CSS. */
@@ -116,8 +118,16 @@ export class Shell {
       })
   }
 
+  /** Your list setting; decides the window width. */
   get isCollapsed(): boolean {
     return this.settings.collapsed
+  }
+
+  /** Whether the list shows collapsed right now: your setting, or a platform that needs room. */
+  get listCollapsed(): boolean {
+    if (this.settings.collapsed) return true
+    const def = this.slots.get(this.active)?.def
+    return Boolean(def?.autoCollapse) && this.expandedOn !== this.active
   }
 
   get panelWidth(): number {
@@ -175,7 +185,7 @@ export class Shell {
         needsLogin: s.needsLogin
       })),
       active: this.active,
-      collapsed: this.settings.collapsed,
+      collapsed: this.listCollapsed,
       panelWidth: this.settings.panelWidth,
       activeZoom: this.zoomOf(this.active),
       settings: structuredClone(this.settings),
@@ -198,6 +208,7 @@ export class Shell {
   select(id: string): void {
     const slot = this.slots.get(id)
     if (!slot || !this.settings.services[id]?.enabled) return
+    if (id !== this.active) this.expandedOn = null
     this.active = id
     this.settingsOpen = false
     slot.lastUsed = Date.now()
@@ -215,6 +226,14 @@ export class Shell {
   }
 
   setCollapsed(c: boolean): void {
+    // On a platform that collapses the list by itself, the button only shows or hides the
+    // list there (your setting stays as it is).
+    if (!this.settings.collapsed && this.slots.get(this.active)?.def.autoCollapse) {
+      this.expandedOn = c ? null : this.active
+      this.layout()
+      this.emit()
+      return
+    }
     this.updateSettings({ collapsed: c })
   }
 
@@ -714,7 +733,7 @@ export class Shell {
 
   layout(): void {
     const { width, height } = this.win.getContentBounds()
-    const b = viewBounds({ width, height }, this.settings.collapsed)
+    const b = viewBounds({ width, height }, this.listCollapsed)
     for (const s of this.slots.values()) s.view?.setBounds(b)
   }
 

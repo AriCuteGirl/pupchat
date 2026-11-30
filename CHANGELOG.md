@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Instagram: PupChat's platform list collapses by itself while Instagram is open, so
+  Instagram has room to show names in its chat list (it shows avatars only below ~900 px).
+  The expand button still shows the list there until you switch platforms
+- Instagram: right-click a chat to open Instagram's own menu for it (Mark as unread, Pin,
+  Mute, Delete); in the narrow avatar list, "Chat details" opens its ⓘ panel instead
+
 ## 0.1.3 — 2026-11-30
 
 - Fewer logouts: when systemd stops PupChat (logout, shutdown, restart) it now signals only

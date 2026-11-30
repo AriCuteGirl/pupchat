@@ -26,6 +26,11 @@ export interface ServiceDef {
    * a URL matching `match` is reopened at `to` (`$1` = first group).
    */
   openFull?: { match: RegExp; to: string }
+  /**
+   * Collapse PupChat's platform list while this platform is open (the window keeps its
+   * width, so the page gets the room). Instagram needs ~900 px to show names in its chat list.
+   */
+  autoCollapse?: boolean
 }
 
 /** Where `url` should open in full instead, or null. */
@@ -51,6 +56,7 @@ export const SERVICES: readonly ServiceDef[] = [
     icon: 'siInstagram',
     loginPaths: ['/accounts/login', '/accounts/emailsignup'],
     chatUrl: /^https:\/\/www\.instagram\.com\/direct\/t\/\d+\/?$/,
+    autoCollapse: true,
     // A reel from a DM opens as a small pop-up; Instagram's Reels viewer shows it full size.
     openFull: {
       match: /^https:\/\/www\.instagram\.com\/(?:p|reel)\/([\w-]+)\/?(?:[?#].*)?$/,

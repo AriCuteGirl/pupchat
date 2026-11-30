@@ -113,7 +113,7 @@ export function createServiceView(service: ServiceDef, policy: ViewPolicy): WebC
   wc.on('will-redirect', guard)
 
   // Right-click: copy image, copy link, cut/copy/paste.
-  attachContextMenu(wc)
+  attachContextMenu(wc, service.id)
 
   // Crash recovery: reload the view if its renderer dies.
   wc.on('render-process-gone', (_e, details) => {
