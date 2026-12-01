@@ -1,6 +1,5 @@
 import { Menu, clipboard, shell, type MenuItemConstructorOptions, type WebContents } from 'electron'
 import { isExternalSafe, isMediaUrl } from './navigation'
-import { instagramRightClick, openInstagramChatDetails } from './instagramMenu'
 
 /** A real web address worth copying (not blob:/data:, which only work inside the page). */
 function copyableUrl(url: string): boolean {
@@ -12,25 +11,11 @@ function copyableUrl(url: string): boolean {
  * cut/copy/paste and spelling fixes. It only runs when you right-click; nothing is read otherwise.
  * Sites with their own menu (Discord's message menu, for example) keep theirs.
  */
-export function attachContextMenu(wc: WebContents, serviceId: string): void {
-  wc.on('context-menu', async (_e, p) => {
+export function attachContextMenu(wc: WebContents): void {
+  wc.on('context-menu', (_e, p) => {
     const items: MenuItemConstructorOptions[] = []
     const sep = (): void => {
       if (items.length && items[items.length - 1]?.type !== 'separator') items.push({ type: 'separator' })
-    }
-
-    // Instagram: a chat in the list opens Instagram's own ⋯ menu (Mark as unread, Pin, Mute,
-    // Delete); in the narrow avatar list, which has no ⋯, "Chat details" opens its ⓘ panel.
-    if (serviceId === 'instagram' && !p.isEditable) {
-      const zoom = wc.getZoomFactor()
-      const x = Math.round(p.x / zoom)
-      const y = Math.round(p.y / zoom)
-      const hit = await instagramRightClick(wc, x, y)
-      if (hit === 'menu') return
-      if (hit === 'row') {
-        items.push({ label: 'Chat details (mute, block…)', click: () => openInstagramChatDetails(wc, x, y) })
-        sep()
-      }
     }
 
     // Spelling suggestions first, like in a browser.

@@ -9,6 +9,8 @@
   systemd scope, so before, the chat pages were killed before PupChat could close them
 - events.log notes high memory use (over 2.5 GB, or 1 GB for one page) with the size of
   each platform page, to find the cause of memory spikes
+- Instagram is back to how it was before 0.1.4: PupChat's list no longer collapses by itself
+  on Instagram, and right-click there gives the normal menu again
 
 ## 0.1.4 — 2026-11-30
 

@@ -86,7 +86,7 @@ async function start(): Promise<void> {
         void panel?.hide()
       } else if (input.control && input.shift && !input.alt && input.key.toLowerCase() === 'b') {
         e.preventDefault()
-        shell?.setCollapsed(!shell.listCollapsed)
+        shell?.setCollapsed(!shell.isCollapsed)
       } else if (input.control && !input.alt && ['Equal', 'NumpadAdd', 'Minus', 'NumpadSubtract', 'Digit0', 'Numpad0'].includes(input.code) && wc !== win.webContents) {
         // Zoom the platform you're in; remembered per platform.
         e.preventDefault()
