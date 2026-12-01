@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Hyprland: windows you open, move or drag while the panel is open no longer end up
+  inside PupChat's special workspace; they go back to your normal workspace
+
 ## 0.1.4 — 2026-11-30
 
 - Instagram: PupChat's platform list collapses by itself while Instagram is open, so

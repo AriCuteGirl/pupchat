@@ -214,6 +214,13 @@ export async function workspaceOf(pid: number, title: string): Promise<string | 
  * (no matter whether the keybind, the CLI or the paw toggled it), and which window
  * outside PupChat had focus last (the game), so we can hand focus back to it.
  */
+/** socket2 events after which a window may have landed in PupChat's special workspace. */
+const STRAY_EVENTS = new Set([
+  'openwindow', 'movewindow', 'movewindowv2', 'changefloatingmode', 'activewindowv2',
+  // Safety net: also when the panel opens or closes, so nothing hides with it.
+  'activespecial', 'activespecialv2'
+])
+
 export class HyprEvents {
   private lastOther: string | null = null
   /** Monitor of the window you last clicked into (outside PupChat). */
@@ -259,6 +266,44 @@ export class HyprEvents {
     } else if (line.startsWith('activewindowv2>>')) {
       const addr = line.slice('activewindowv2>>'.length).trim()
       if (addr && addr !== ',') void this.noteActive(addr.startsWith('0x') ? addr : `0x${addr}`)
+    }
+    // A window opened, moved or dragged while the panel is open lands in PupChat's special
+    // workspace (it's the active one on that monitor). Check after any such event.
+    const event = line.slice(0, line.indexOf('>>'))
+    if (STRAY_EVENTS.has(event)) this.scheduleSweep()
+  }
+
+  private sweepTimer: NodeJS.Timeout | null = null
+
+  private scheduleSweep(): void {
+    if (this.sweepTimer) clearTimeout(this.sweepTimer)
+    this.sweepTimer = setTimeout(() => {
+      this.sweepTimer = null
+      void this.sweepStrays().catch(() => {})
+    }, 150)
+  }
+
+  /** Move windows that aren't PupChat's out of special:pupchat, back to that monitor's workspace. */
+  private async sweepStrays(): Promise<void> {
+    const [clientsOut, monitorsOut] = await Promise.all([hyprctl(['-j', 'clients']), hyprctl(['-j', 'monitors'])])
+    const clients = JSON.parse(clientsOut) as Array<{
+      address: string
+      pid: number
+      class: string
+      pinned?: boolean
+      monitor: number
+      workspace: { name: string }
+    }>
+    const monitors = JSON.parse(monitorsOut) as Monitor[]
+    for (const c of clients) {
+      if (c.workspace?.name !== `special:${SPECIAL}` || isOurs(c, this.pid) || c.pinned) continue
+      const m = monitors.find((x) => x.id === c.monitor) ?? monitors.find((x) => x.focused)
+      const target = m?.activeWorkspace?.name
+      if (!target || target.startsWith('special:')) continue
+      await hyprctl([
+        'dispatch',
+        `hl.dsp.window.move({ workspace = "${target}", follow = false, window = "address:${c.address}" })`
+      ]).catch(() => '')
     }
   }
 
