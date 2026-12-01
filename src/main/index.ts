@@ -29,6 +29,9 @@ app.setName('PupChat')
 const launch = parseCli(process.argv)
 if (!app.requestSingleInstanceLock(launch as unknown as Record<string, unknown>)) {
   app.quit()
+} else if (launch.action === 'quit') {
+  // `pupchat --quit` with no PupChat running: nothing to quit, don't start one.
+  app.exit(0)
 } else {
   void app.whenReady().then(start)
 }

@@ -96,7 +96,8 @@ function setSystemdService(on: boolean): void {
     // closes its pages properly first (killed pages log you out of Discord and Messenger).
     // Signals alone don't do it: Electron moves PupChat's main process into its own scope,
     // so the pages, still in this unit, would be killed before PupChat hears anything.
-    `ExecStop=/bin/sh -c '${launchCommand('--quit')}; while kill -0 "$$MAINPID" 2>/dev/null; do sleep 0.2; done'`,
+    // (Only while it still runs: after you quit it yourself there is nothing to stop.)
+    `ExecStop=/bin/sh -c '[ -n "$$MAINPID" ] && kill -0 "$$MAINPID" 2>/dev/null || exit 0; ${launchCommand('--quit')}; while kill -0 "$$MAINPID" 2>/dev/null; do sleep 0.2; done'`,
     'Restart=on-failure',
     'RestartSec=3',
     // Anything still running after that (or after 20 s) is stopped.
