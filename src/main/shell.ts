@@ -6,7 +6,7 @@ import { CATEGORY_COLORS, type Pins } from '../shared/pins'
 import { addCategory, addPin, goToChat, grabChatHeader, loadPins, moveWithin, nameFromTitle, savePins } from './pins'
 import { isGenericName } from '../shared/pins'
 import { colorsFor, LIMITS, rgbTriple, textOn, validate, type Settings } from '../shared/settings'
-import { unreadFor, unreadGrowth, type Unread } from './badge'
+import { UnreadAnnouncer, unreadFor, type Unread } from './badge'
 import { closePageGracefully } from './closePage'
 import { logEvent } from './eventLog'
 import { importFromEquicord, loadThemeCss, themeInfo } from './discordTheme'
@@ -36,6 +36,8 @@ interface Slot {
   view: WebContentsView | null
   status: ServiceStatus
   unread: Unread
+  /** What was already announced as new (titles that flash don't re-announce). */
+  announcer: UnreadAnnouncer
   needsLogin: boolean
   lastUsed: number
   retryTimer: NodeJS.Timeout | null
@@ -86,6 +88,7 @@ export class Shell {
         view: null,
         status: 'idle',
         unread: 0,
+        announcer: new UnreadAnnouncer(),
         needsLogin: false,
         lastUsed: 0,
         retryTimer: null,
@@ -662,7 +665,8 @@ export class Shell {
       slot.title = title
       const u = unreadFor(title, slot.def.ignoreDot)
       if (u !== slot.unread) {
-        const added = unreadGrowth(slot.unread, u)
+        const viewing = this.isPanelVisible() && this.active === slot.def.id
+        const added = slot.announcer.update(u, Date.now(), viewing)
         slot.unread = u
         this.emit()
         if (added > 0) for (const fn of this.growthListeners) fn(slot.def.id, slot.def.name, added, u)
@@ -685,6 +689,7 @@ export class Shell {
     slot.colorsKey = null
     slot.themeKey = null
     slot.unread = 0
+    slot.announcer.reset()
     slot.needsLogin = false
     slot.status = status
   }

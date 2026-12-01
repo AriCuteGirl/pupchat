@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badgeLabel, parseUnread, totalUnread, unreadFor, unreadGrowth } from '../src/main/badge'
+import { badgeLabel, parseUnread, STEADY_DROP_MS, totalUnread, UnreadAnnouncer, unreadFor, unreadGrowth } from '../src/main/badge'
 
 describe('parseUnread', () => {
   it('reads a leading count', () => {
@@ -51,5 +51,37 @@ describe('unreadGrowth', () => {
     expect(unreadGrowth(0, 'dot')).toBe(1)
     expect(unreadGrowth('dot', 'dot')).toBe(0)
     expect(unreadGrowth(3, 0)).toBe(0)
+  })
+})
+
+describe('UnreadAnnouncer', () => {
+  it('announces a new message once, not on every title flash', () => {
+    const a = new UnreadAnnouncer()
+    expect(a.update(1, 0, false)).toBe(1)
+    let t = 0
+    for (let i = 0; i < 20; i++) {
+      t += 1000
+      expect(a.update(0, t, false)).toBe(0)
+      t += 1000
+      expect(a.update(1, t, false)).toBe(0)
+    }
+  })
+  it('announces a second real message', () => {
+    const a = new UnreadAnnouncer()
+    a.update(1, 0, false)
+    a.update(0, 500, false)
+    expect(a.update(2, 1000, false)).toBe(1)
+  })
+  it('announces again after the count truly dropped', () => {
+    const a = new UnreadAnnouncer()
+    a.update(1, 0, false)
+    a.update(0, 1000, false)
+    expect(a.update(1, 1000 + STEADY_DROP_MS, false)).toBe(1)
+  })
+  it('treats what you see as read', () => {
+    const a = new UnreadAnnouncer()
+    expect(a.update(3, 0, true)).toBe(0)
+    a.update(0, 100, true)
+    expect(a.update(1, 200, false)).toBe(1)
   })
 })

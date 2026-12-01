@@ -38,3 +38,46 @@ export function unreadGrowth(before: Unread, after: Unread): number {
   const n = (u: Unread): number => (u === 'dot' ? 1 : u)
   return Math.max(0, n(after) - n(before))
 }
+
+/** How long a lower count must hold before it counts (titles that flash don't hold). */
+export const STEADY_DROP_MS = 10_000
+
+/**
+ * Remembers which unread count was already announced, so a title that flashes
+ * ("(1) Messenger" ↔ "Name messaged you") doesn't announce the same message over and over.
+ */
+export class UnreadAnnouncer {
+  private announced = 0
+  private low = 0
+  private lowSince: number | null = null
+
+  /**
+   * A new count from the title. `viewing`: you have this platform open, so what you see
+   * counts as read. Returns how many new messages to announce (0 for none).
+   */
+  update(u: Unread, now: number, viewing: boolean): number {
+    const n = u === 'dot' ? 1 : u
+    if (viewing) {
+      this.announced = n
+      this.lowSince = null
+      return 0
+    }
+    if (n < this.announced) {
+      if (this.lowSince === null) {
+        this.lowSince = now
+        this.low = n
+      } else this.low = Math.min(this.low, n)
+      return 0
+    }
+    if (this.lowSince !== null && now - this.lowSince >= STEADY_DROP_MS) this.announced = this.low
+    this.lowSince = null
+    const added = n - this.announced
+    if (added > 0) this.announced = n
+    return Math.max(0, added)
+  }
+
+  reset(): void {
+    this.announced = 0
+    this.lowSince = null
+  }
+}
