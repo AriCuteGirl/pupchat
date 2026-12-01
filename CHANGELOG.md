@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6 — 2026-12-01
+
+- No more repeated "New message" banners for one message: sites flash their tab title
+  while in the background, which PupChat read as a new message every few seconds
+  (seen on Windows). Each platform now announces a message once
+- No "New message" banner for a message you just sent yourself when you close the panel
+  right after sending
+
 ## 0.1.5 — 2026-12-01
 
 - Hyprland: windows you open, move or drag while the panel is open no longer end up
