@@ -4,6 +4,11 @@
 
 - Hyprland: windows you open, move or drag while the panel is open no longer end up
   inside PupChat's special workspace; they go back to your normal workspace
+- Fewer logouts, the real fix: stopping the service (logout, shutdown, restart) now asks
+  PupChat to quit and waits for it. Electron moves PupChat's main process into its own
+  systemd scope, so before, the chat pages were killed before PupChat could close them
+- events.log notes high memory use (over 2.5 GB, or 1 GB for one page) with the size of
+  each platform page, to find the cause of memory spikes
 
 ## 0.1.4 — 2026-11-30
 

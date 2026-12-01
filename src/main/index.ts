@@ -19,6 +19,7 @@ import { Shell, SERVICE_IDS } from './shell'
 import { FIND_TOP_CHAT_AVATAR, grabAvatar } from './pins'
 import { PupTray } from './tray'
 import { activeWorkArea, glassWindowOptions, setGlobalHotkey } from './platform'
+import { watchMemory } from './memoryWatch'
 
 const PANEL_TITLE = 'PupChat'
 
@@ -104,6 +105,7 @@ async function start(): Promise<void> {
   // Registered before any service view exists, so every view gets the keys.
   let panel: Panel | null = null
   const shell: Shell = new Shell(win, settings, save)
+  watchMemory(() => shell.pagePids())
 
   if (process.env['ELECTRON_RENDERER_URL']) void win.loadURL(process.env['ELECTRON_RENDERER_URL'])
   else void win.loadFile(join(import.meta.dirname, '../renderer/index.html'))

@@ -723,6 +723,16 @@ export class Shell {
   }
 
   /** Close every platform page properly (see closePageGracefully). Used before quitting. */
+  /** Process id of each loaded platform page, for the memory log. */
+  pagePids(): Map<number, string> {
+    const out = new Map<number, string>()
+    for (const s of this.slots.values()) {
+      const wc = s.view?.webContents
+      if (wc && !wc.isDestroyed()) out.set(wc.getOSProcessId(), s.def.id)
+    }
+    return out
+  }
+
   async closeAll(): Promise<void> {
     const pages = [...this.slots.values()].flatMap((s) => (s.view ? [s.view] : []))
     const t = Date.now()

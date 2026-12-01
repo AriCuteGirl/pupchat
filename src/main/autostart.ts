@@ -14,11 +14,11 @@ function quote(arg: string): string {
  * The command that starts this PupChat, hidden. AppImage: the .AppImage file (not the
  * temporary mount it runs from); installed: the binary; dev: electron + app dir.
  */
-export function launchCommand(): string {
-  if (inFlatpak) return `flatpak run ${process.env['FLATPAK_ID'] || 'world.puppygirl.PupChat'} --hide`
+export function launchCommand(flag: '--hide' | '--quit' = '--hide'): string {
+  if (inFlatpak) return `flatpak run ${process.env['FLATPAK_ID'] || 'world.puppygirl.PupChat'} ${flag}`
   const appImage = process.env['APPIMAGE']
   const args = appImage ? [appImage] : app.isPackaged ? [process.execPath] : [process.execPath, app.getAppPath()]
-  return [...args.map(quote), '--hide'].join(' ')
+  return [...args.map(quote), flag].join(' ')
 }
 
 function autostartFile(): string {
@@ -92,10 +92,14 @@ function setSystemdService(on: boolean): void {
     '',
     '[Service]',
     `ExecStart=${launchCommand()}`,
+    // Stopping (logout, shutdown, restart): ask PupChat to quit and wait until it's gone, so it
+    // closes its pages properly first (killed pages log you out of Discord and Messenger).
+    // Signals alone don't do it: Electron moves PupChat's main process into its own scope,
+    // so the pages, still in this unit, would be killed before PupChat hears anything.
+    `ExecStop=/bin/sh -c '${launchCommand('--quit')}; while kill -0 "$$MAINPID" 2>/dev/null; do sleep 0.2; done'`,
     'Restart=on-failure',
     'RestartSec=3',
-    // Stop only PupChat itself and let it close its pages properly (closing them all at once
-    // logs you out of Discord); anything still running after 20 s is killed.
+    // Anything still running after that (or after 20 s) is stopped.
     'KillMode=mixed',
     'TimeoutStopSec=20',
     '',
