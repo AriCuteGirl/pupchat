@@ -293,11 +293,21 @@ async function start(): Promise<void> {
   // Fallback: the badge went up but the site sent no notification of its own (Instagram
   // relies on browser push, which apps don't get). Show a banner without content.
   const FALLBACK_WAIT_MS = 3000
+  const unreadOf = (id: string): number => {
+    const u = shell.state().services.find((x) => x.id === id)?.unread ?? 0
+    return u === 'dot' ? 1 : u
+  }
   shell.onUnreadGrowth((id, name, added) => {
+    // You were looking at it when the count rose (sending a message can bump it briefly):
+    // no banner, even if you close the panel right after.
+    if (!bannerAllowed(id)) return
     const at = Date.now()
+    const grownTo = unreadOf(id)
     setTimeout(async () => {
       if ((lastRealNotification.get(id) ?? 0) >= at - 500) return
       if (!bannerAllowed(id)) return
+      // The count dropped back meanwhile: it was a blip, not a new message.
+      if (unreadOf(id) < grownTo) return
       // Instagram: show who wrote via the newest chat's avatar (its page has no names when narrow).
       const page = id === 'instagram' ? shell.pageOf(id) : null
       const icon = page ? safeIcon(await grabAvatar(page, FIND_TOP_CHAT_AVATAR)) : ''
