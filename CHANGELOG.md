@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5 — 2026-12-01
 
 - Hyprland: windows you open, move or drag while the panel is open no longer end up
   inside PupChat's special workspace; they go back to your normal workspace
